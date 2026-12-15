@@ -101,7 +101,11 @@ fun MainScreen(vm: MainViewModel, onImmersive: (Boolean) -> Unit) {
     }
 }
 
-private val CAMERA_GRID_PORTRAIT = 96.dp
+private val CAMERA_ROW_PORTRAIT = 46.dp
+
+/** Altura máxima das teclas de câmera com o aparelho deitado (num tablet, a sobra de altura deixaria as teclas enormes). */
+private val CAMERA_ROW_LANDSCAPE_MAX = 64.dp
+private const val CAMERA_COLUMNS = 4
 private val PRESET_ROW_PORTRAIT = 38.dp
 private val FUNCTION_ROW_PORTRAIT = 52.dp
 
@@ -110,12 +114,15 @@ private val DECK_MIN = 250.dp
 
 @Composable
 private fun PortraitLayout(vm: MainViewModel) {
+    val cams by vm.cameras.collectAsStateWithLifecycle()
     BoxWithConstraints(Modifier.fillMaxSize().padding(4.dp)) {
+        // só as fileiras de câmera em uso: com poucas câmeras sobra mais espaço para o vídeo e o joystick
+        val gridH = cameraGridHeight(cameraRows(cams.size), CAMERA_ROW_PORTRAIT)
         // o vídeo ocupa a largura toda (16:9); em telas baixas ele encolhe para o joystick não ficar pequeno demais
-        val fixed = CAMERA_GRID_PORTRAIT + PRESET_ROW_PORTRAIT * 2 + 4.dp + FUNCTION_ROW_PORTRAIT + 16.dp
+        val fixed = gridH + PRESET_ROW_PORTRAIT * 2 + 4.dp + FUNCTION_ROW_PORTRAIT + 16.dp
         val previewH = minOf(maxWidth * (9f / 16f), maxOf(120.dp, maxHeight - fixed - DECK_MIN))
         Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            CameraGrid(vm, Modifier.fillMaxWidth().height(CAMERA_GRID_PORTRAIT))
+            CameraGrid(vm, CAMERA_ROW_PORTRAIT, Modifier.fillMaxWidth())
             PreviewBox(vm, Modifier.fillMaxWidth().height(previewH))
             PresetGrid(vm, PRESET_ROW_PORTRAIT, Modifier.fillMaxWidth())
             FunctionRow(vm, Modifier.fillMaxWidth().height(FUNCTION_ROW_PORTRAIT))
@@ -127,11 +134,13 @@ private fun PortraitLayout(vm: MainViewModel) {
 @Composable
 private fun LandscapeLayout(vm: MainViewModel) {
     Row(Modifier.fillMaxSize().padding(4.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        // esquerda: câmeras em cima (ficam com a sobra de altura) e o vídeo logo abaixo
+        // esquerda: câmeras em cima e o vídeo logo abaixo, juntos e centralizados na altura
         BoxWithConstraints(Modifier.weight(0.513f).fillMaxHeight()) {
             val previewH = maxOf(0.dp, minOf(maxWidth * (9f / 16f), maxHeight - 88.dp))
-            Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                CameraGrid(vm, Modifier.fillMaxWidth().weight(1f))
+            // teclas do tamanho que teriam com 2 fileiras: não mudam de tamanho quando a 2ª fileira aparece ou some
+            val rowH = minOf(CAMERA_ROW_LANDSCAPE_MAX, (maxHeight - previewH - 8.dp) / 2)
+            Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically)) {
+                CameraGrid(vm, rowH, Modifier.fillMaxWidth())
                 PreviewBox(vm, Modifier.fillMaxWidth().height(previewH))
             }
         }
@@ -148,38 +157,64 @@ private fun haptic(vm: MainViewModel, view: android.view.View) {
     if (vm.settings.value.haptics) view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
 }
 
-// ====================================================================== câmeras (8 teclas)
+// ====================================================================== câmeras (as cadastradas e uma tecla "+")
+
+/** Teclas de câmera na tela: uma por câmera cadastrada e uma tecla "+" para cadastrar outra (some ao chegar no limite). */
+private fun cameraKeyCount(cameras: Int) = cameras + if (cameras < MainViewModel.MAX_CAMERAS) 1 else 0
+
+/** Fileiras de 4 teclas necessárias: 1 até 3 câmeras (com o "+"), 2 a partir de 4. */
+private fun cameraRows(cameras: Int) = (cameraKeyCount(cameras) + CAMERA_COLUMNS - 1) / CAMERA_COLUMNS
+
+private fun cameraGridHeight(rows: Int, rowHeight: Dp) = rowHeight * rows + 4.dp * (rows - 1)
 
 @Composable
-private fun CameraGrid(vm: MainViewModel, modifier: Modifier) {
+private fun CameraGrid(vm: MainViewModel, rowHeight: Dp, modifier: Modifier = Modifier) {
     val cams by vm.cameras.collectAsStateWithLifecycle()
     val selected by vm.selectedId.collectAsStateWithLifecycle()
     val online by vm.online.collectAsStateWithLifecycle()
     val trackState by vm.trackState.collectAsStateWithLifecycle()
     val view = LocalView.current
+    val keys = cameraKeyCount(cams.size)
 
     Column(modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        for (row in 0 until 2) {
-            Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                for (col in 0 until 4) {
-                    val c = cams.getOrNull(row * 4 + col)
-                    CameraKey(
-                        name = c?.title,
-                        selected = c != null && c.id == selected,
-                        online = if (c == null) null else online[c.id],
-                        tracking = c != null && c.trackEnabled && trackState[c.id] == true,
-                        onTap = {
-                            haptic(vm, view)
-                            if (c == null) vm.openEditor(null) else vm.select(c.id)
-                        },
-                        onLongPress = {
-                            if (c != null) {
+        for (row in 0 until cameraRows(cams.size)) {
+            Row(Modifier.fillMaxWidth().height(rowHeight), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                for (col in 0 until CAMERA_COLUMNS) {
+                    val i = row * CAMERA_COLUMNS + col
+                    val c = cams.getOrNull(i)
+                    // as teclas mantêm a largura de 4 por fileira; depois do "+" o resto da fileira fica livre
+                    val cell = Modifier.weight(1f).fillMaxHeight()
+                    when {
+                        c != null -> CameraKey(
+                            name = c.title,
+                            selected = c.id == selected,
+                            online = online[c.id],
+                            tracking = c.trackEnabled && trackState[c.id] == true,
+                            onTap = {
+                                haptic(vm, view)
+                                vm.select(c.id)
+                            },
+                            onLongPress = {
                                 haptic(vm, view)
                                 vm.openEditor(c.id)
-                            }
-                        },
-                        modifier = Modifier.weight(1f).fillMaxHeight(),
-                    )
+                            },
+                            modifier = cell,
+                        )
+                        // um "+" só, logo depois da última câmera: ao cadastrar, ele passa para a posição seguinte
+                        i < keys -> CameraKey(
+                            name = null,
+                            selected = false,
+                            online = null,
+                            tracking = false,
+                            onTap = {
+                                haptic(vm, view)
+                                vm.openEditor(null)
+                            },
+                            onLongPress = {},
+                            modifier = cell,
+                        )
+                        else -> Spacer(cell)
+                    }
                 }
             }
         }

@@ -255,9 +255,9 @@ private fun TrkTag() {
 // ====================================================================== câmeras
 
 /**
- * Tecla de câmera: clara = cadastrada, vermelha = selecionada, escura com "+" = vaga livre ([name] = null).
+ * Tecla de câmera: clara = cadastrada, vermelha = selecionada, escura com "+" = cadastrar mais uma ([name] = null).
  * Luz no canto = se a câmera responde. TRK = o tracking dela está ligado.
- * Toque seleciona (ou, na vaga livre, cadastra); segurar abre o cadastro da câmera.
+ * Toque seleciona (ou, no "+", cadastra); segurar abre o cadastro da câmera.
  */
 @Composable
 fun CameraKey(

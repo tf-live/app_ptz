@@ -9,8 +9,10 @@ sobre IP, que a maioria das câmeras PTZ usa.
 A tela segue o estilo de uma mesa de controle: teclas "físicas", faders e um joystick grande.
 
 - **Teclas das câmeras** (até 8): a selecionada fica **vermelha**. A luz no canto fica verde quando a câmera responde e
-  vermelha quando não responde. A etiqueta **TRK** aparece quando o tracking dela está ligado. Tecla com **+** = vaga
-  livre (toque para cadastrar). **Segure** a tecla de uma câmera para abrir o cadastro dela.
+  vermelha quando não responde. A etiqueta **TRK** aparece quando o tracking dela está ligado. Só aparecem as câmeras
+  cadastradas e **uma** tecla **+** logo depois delas (toque para cadastrar mais uma; ela passa para a posição seguinte
+  e some quando chega em 8). Com até 3 câmeras fica só uma fileira e o vídeo ganha espaço. **Segure** a tecla de uma
+  câmera para abrir o cadastro dela.
 - **Joystick suave**: partida e parada macias (padrão "Macio"; ajuste em AJUSTES > Joystick > Suavidade), curva de
   sensibilidade (devagar perto do centro, rápido só no fim do curso), zona morta e ímã de eixo (panorâmica reta). **O anel acende em azul na direção para onde você empurra**, mais
   forte quanto mais longe do centro. Anda em todas as direções, inclusive na diagonal; as teclas redondas **↔** e

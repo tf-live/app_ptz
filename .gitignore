@@ -1,0 +1,20 @@
+# Gerados pelo build
+.gradle/
+build/
+app/build/
+*.apk
+out/
+local.properties
+.idea/
+*.iml
+.DS_Store
+captures/
+.externalNativeBuild/
+.cxx/
+
+# A chave é montada a partir do .b64 no build; só o .b64 vai para o GitHub
+app/tfptz-debug.keystore
+
+# logs do build
+build.log
+issue.md

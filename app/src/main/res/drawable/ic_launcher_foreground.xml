@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Base do suporte -->
+    <path
+        android:fillColor="#2B3544"
+        android:pathData="M42,78h24v5h-24z" />
+    <!-- Haste -->
+    <path
+        android:fillColor="#8793A5"
+        android:pathData="M51,66h6v12h-6z" />
+    <!-- Corpo da câmera PTZ (cúpula) -->
+    <path
+        android:fillColor="#E8ECF2"
+        android:pathData="M34,52a20,16 0 0 1 40,0l0,6a20,9 0 0 1 -40,0z" />
+    <!-- Lente -->
+    <path
+        android:fillColor="#0B0E13"
+        android:pathData="M54,53m-9,0a9,9 0 1 1 18,0a9,9 0 1 1 -18,0" />
+    <path
+        android:fillColor="#26C6DA"
+        android:pathData="M54,53m-4.5,0a4.5,4.5 0 1 1 9,0a4.5,4.5 0 1 1 -9,0" />
+    <!-- Setas de movimento (pan e tilt) -->
+    <path
+        android:fillColor="#26C6DA"
+        android:pathData="M54,22l6,9h-12z" />
+    <path
+        android:fillColor="#26C6DA"
+        android:pathData="M24,48l8,-6v12z" />
+    <path
+        android:fillColor="#26C6DA"
+        android:pathData="M84,48l-8,-6v12z" />
+</vector>

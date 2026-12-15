@@ -1,0 +1,83 @@
+name: Build TF PTZ
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Baixar o código
+        uses: actions/checkout@v4
+
+      - name: Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Gradle 8.14.3
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.14.3
+
+      - name: Compilar o app
+        run: |
+          set -o pipefail
+          gradle :app:assembleRelease --stacktrace 2>&1 | tee build.log
+
+      - name: Separar o APK
+        run: |
+          mkdir -p out
+          cp app/build/outputs/apk/release/app-release.apk out/TF-PTZ.apk
+          ls -l out
+
+      - name: Guardar o APK no build
+        uses: actions/upload-artifact@v4
+        with:
+          name: TF-PTZ
+          path: out/TF-PTZ.apk
+
+      - name: Publicar a versão (para baixar no celular)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          name: TF PTZ - build ${{ github.run_number }}
+          body: |
+            APK do TF PTZ (build ${{ github.run_number }}).
+            Baixe o arquivo TF-PTZ.apk abaixo e instale no celular. A chave de assinatura é sempre a mesma, então instala por cima da versão anterior.
+          files: out/TF-PTZ.apk
+
+      - name: Abrir um aviso se o build falhar
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ ! -f build.log ]; then echo "(sem log do compilador)" > build.log; fi
+          {
+            echo "O build número ${{ github.run_number }} falhou."
+            echo
+            echo "Commit: ${{ github.sha }}"
+            echo
+            echo "Erros do compilador:"
+            echo '```'
+            grep -E "^e: |error:|What went wrong|FAILED" -A3 build.log | head -n 80 || true
+            echo '```'
+            echo
+            echo "Final do log:"
+            echo '```'
+            tail -n 40 build.log
+            echo '```'
+          } > issue.md
+          gh issue create --title "Build ${{ github.run_number }} falhou" --body-file issue.md

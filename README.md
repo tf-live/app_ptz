@@ -11,8 +11,8 @@ A tela segue o estilo de uma mesa de controle: teclas "físicas", faders e um jo
 - **Teclas das câmeras** (até 8): a selecionada fica **vermelha**. A luz no canto fica verde quando a câmera responde e
   vermelha quando não responde. A etiqueta **TRK** aparece quando o tracking dela está ligado. Tecla com **+** = vaga
   livre (toque para cadastrar). **Segure** a tecla de uma câmera para abrir o cadastro dela.
-- **Joystick suave**: partida e parada macias, curva de sensibilidade (devagar perto do centro, rápido só no fim do
-  curso), zona morta e ímã de eixo (panorâmica reta). **O anel acende em azul na direção para onde você empurra**, mais
+- **Joystick suave**: partida e parada macias (padrão "Macio"; ajuste em AJUSTES > Joystick > Suavidade), curva de
+  sensibilidade (devagar perto do centro, rápido só no fim do curso), zona morta e ímã de eixo (panorâmica reta). **O anel acende em azul na direção para onde você empurra**, mais
   forte quanto mais longe do centro. Anda em todas as direções, inclusive na diagonal; as teclas redondas **↔** e
   **↕** (opcionais) travam um eixo. O joystick fica sempre na ponta direita, sem nenhuma tecla do lado direito dele,
   que é onde fica a mão (em pé ou deitado). As travas ficam do lado esquerdo.
@@ -24,7 +24,8 @@ A tela segue o estilo de uma mesa de controle: teclas "físicas", faders e um jo
 - **TRACKING**: liga e desliga o tracking da câmera selecionada (verde = ligado; "?" = a câmera ainda não informou).
 - **TRK ALL OFF**: desliga o tracking de todas as câmeras de uma vez, seja qual for a selecionada. Fica vermelha quando
   alguma câmera está com tracking ligado e avisa se alguma não respondeu.
-- **12 predefinições** por câmera, com foto da imagem na hora de gravar (teclas **SALVAR** e **APAGAR**). Ficam no app
+- **12 predefinições** por câmera, com foto da imagem na hora de gravar (teclas **SALVAR** e **APAGAR**). **SALVAR fica
+  ligada até você tocar nela de novo**, então dá para gravar várias seguidas, mesmo trocando de câmera. Ficam no app
   (padrão, não mexem na memória da câmera) ou, se preferir, na memória da própria câmera.
 - **HOME**, **AJUSTES** e foco (AF, MF, AF 1x, PERTO e LONGE; PERTO e LONGE valem enquanto o dedo estiver na tecla).
 - Funciona com o celular em pé ou deitado.

@@ -18,8 +18,8 @@ data class Tuning(
     val expo: Float = 2.2f,
     /** Folga no centro do joystick (0..0.3): abaixo disso a câmera fica parada. */
     val deadzone: Float = 0.06f,
-    /** Suavidade das partidas e paradas (0 = seco, 1 = bem macio). */
-    val smooth: Float = 0.5f,
+    /** Suavidade das partidas e paradas (0 = seco, 1 = bem macio). Padrão: 0,8 ("Macio"). */
+    val smooth: Float = 0.8f,
     val invertPan: Boolean = false,
     val invertTilt: Boolean = false,
     /** Trava no eixo horizontal: ignora o movimento vertical do joystick. */
@@ -39,7 +39,8 @@ class PtzOut(val bytes: ByteArray, val important: Boolean)
  * O "motor" do joystick: transforma o dedo (um número de -1 a 1 em cada eixo) em comandos VISCA de velocidade variável.
  *
  *  1. folga no centro + curva (expo): o começo do curso é bem lento e preciso;
- *  2. rampa de aceleração e de frenagem: a câmera nunca "arranca" nem "trava" de uma vez;
+ *  2. rampa de aceleração e de frenagem: a câmera nunca "arranca" nem "trava" de uma vez; perto de parado a rampa é
+ *     ainda mais lenta, então o começo e o fim de cada movimento saem macios (sem tranco);
  *  3. só manda comando quando a velocidade muda (e repete a cada 400 ms para a câmera não "esquecer");
  *  4. ao parar, manda o comando de parada mais duas vezes (se um pacote UDP se perder, a câmera não sai andando).
  *
@@ -234,8 +235,11 @@ class PtzEngine(tuning: Tuning = Tuning()) {
 
     private fun ramp(cur: Float, target: Float, smooth: Float, scale: Float): Float {
         val s = smooth.coerceIn(0f, 1f)
-        val up = (8.0f + (0.9f - 8.0f) * s) * scale
-        val down = (12.0f + (1.8f - 12.0f) * s) * scale
+        // Perto de parado a velocidade muda mais devagar: a partida "desliza" (1, 2, 3, 5...) e a chegada no zero
+        // também, como uma câmera de cabeça fluida. Em velocidade alta a rampa volta ao normal.
+        val ease = 0.35f + 0.65f * min(1f, abs(cur) / (EASE_LEVELS * scale))
+        val up = (8.0f + (0.9f - 8.0f) * s) * scale * ease
+        val down = (12.0f + (1.8f - 12.0f) * s) * scale * ease
         if (target == 0f) return toward(cur, 0f, down)
         if (cur != 0f && (cur > 0f) != (target > 0f)) return toward(cur, 0f, down) // inverteu: freia primeiro
         return if (abs(target) > abs(cur)) toward(cur, target, up) else toward(cur, target, down)
@@ -258,5 +262,8 @@ class PtzEngine(tuning: Tuning = Tuning()) {
 
         /** Se um eixo for menos que 18% do outro (cerca de 10 graus), o eixo pequeno é zerado. */
         private const val SNAP = 0.18f
+
+        /** Abaixo desta velocidade (em níveis de pan) a rampa fica mais lenta, para não dar tranco. */
+        private const val EASE_LEVELS = 6f
     }
 }

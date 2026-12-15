@@ -274,7 +274,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         _selectedId.value = id
         store.selectedId = id
         activeLink = links[id]
-        _presetEdit.value = PresetEdit.NONE
+        // SALVAR continua ligado na troca de câmera (só desliga tocando nele); APAGAR desliga, por segurança
+        if (_presetEdit.value == PresetEdit.DELETE) _presetEdit.value = PresetEdit.NONE
         _confirmSlot.value = -1
         _aspect.value = 16f / 9f
         loadPresets()
@@ -465,7 +466,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 store.savePresets(camId, list.sortedBy { it.slot })
             }
             if (_selectedId.value == camId) loadPresets()
-            _presetEdit.value = PresetEdit.NONE
+            // SALVAR continua ligado: dá para gravar várias seguidas; desliga só quando tocar nele de novo
             toast("Predefinição ${slot + 1} salva" + if (bmp == null) " (sem miniatura: o vídeo não estava ao vivo)" else "")
         }
     }

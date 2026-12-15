@@ -207,7 +207,10 @@ private fun testEngine() {
         check("nenhum 'tranco' maior que 6 níveis entre dois comandos", maxJump <= 6, "maior salto=$maxJump")
         check("tilt fica parado", m.all { it.tiltDir() == 0 })
         check("movimento não é marcado como importante (pode ser descartado se ficar velho)", m.none { it.important })
-        check("quantidade de comandos razoável em 3 s", s.sent.size in 8..16, "enviados=${s.sent.size}")
+        check("quantidade de comandos razoável em 3 s (no máximo ~8 por segundo)", s.sent.size in 8..24, "enviados=${s.sent.size}")
+        check("partida macia: as 3 primeiras velocidades sobem de 1 em 1 (1, 2, 3)", m.size >= 3 && m.take(3).map { it.panSpeed() } == listOf(1, 2, 3), m.take(5).map { it.panSpeed() }.toString())
+        val toMax = m.indexOfFirst { it.panSpeed() == Visca.PAN_MAX }
+        check("chega no máximo em menos de 1 s (macio, mas sem moleza)", toMax in 1..19, "comandos até o máximo=$toMax")
 
         // soltar o dedo
         s.sent.clear()
@@ -215,6 +218,8 @@ private fun testEngine() {
         s.run(2000)
         val down = s.moves
         check("ao soltar: a velocidade desce em degraus, sem parar de vez", down.isNotEmpty() && down.zipWithNext().all { (a, b) -> b.panSpeed() < a.panSpeed() }, down.map { it.panSpeed() }.toString())
+        check("ao soltar: o último degrau antes de parar é bem baixo (chegada macia)", down.isNotEmpty() && down.last().panSpeed() <= 2, down.map { it.panSpeed() }.toString())
+        check("ao soltar: para em menos de meio segundo (a imagem não 'escorrega')", down.size <= 9, "degraus=${down.size}")
         check("ao soltar: manda parar 3 vezes (a 1ª + 2 de garantia para UDP)", s.stops.size == 3, "paradas=${s.stops.size}")
         check("parar é importante (nunca descartado)", s.stops.all { it.important })
         check("depois de parar o motor fica quieto", !s.engine.isActive())

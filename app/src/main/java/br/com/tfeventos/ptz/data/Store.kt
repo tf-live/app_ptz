@@ -99,7 +99,10 @@ class Store(context: Context) {
                 zoomPct = o.optInt("zoomPct", d.zoomPct).coerceIn(10, 100),
                 expo = o.optDouble("expo", d.expo.toDouble()).toFloat().coerceIn(1f, 3f),
                 deadzone = o.optDouble("deadzone", d.deadzone.toDouble()).toFloat().coerceIn(0f, 0.3f),
-                smooth = o.optDouble("smooth", d.smooth.toDouble()).toFloat().coerceIn(0f, 1f),
+                smooth = o.optDouble("smooth", d.smooth.toDouble()).toFloat().coerceIn(0f, 1f).let {
+                    // a versão 1 tinha 0,5 ("Normal") como padrão; a partir da 2 o padrão é 0,8 ("Macio")
+                    if (o.optInt("v", 1) < 2 && it == 0.5f) d.smooth else it
+                },
                 invertPan = o.optBoolean("invertPan", d.invertPan),
                 invertTilt = o.optBoolean("invertTilt", d.invertTilt),
                 lockH = o.optBoolean("lockH", d.lockH),
@@ -131,6 +134,7 @@ class Store(context: Context) {
             .put("expo", t.expo.toDouble())
             .put("deadzone", t.deadzone.toDouble())
             .put("smooth", t.smooth.toDouble())
+            .put("v", SETTINGS_VERSION)
             .put("invertPan", t.invertPan)
             .put("invertTilt", t.invertTilt)
             .put("lockH", t.lockH)
@@ -226,6 +230,9 @@ class Store(context: Context) {
         const val KEY_CAMERAS = "cameras"
         const val KEY_SELECTED = "selected"
         const val KEY_SETTINGS = "settings"
+
+        /** Versão do formato dos ajustes (2 = padrão de suavidade "Macio"). */
+        const val SETTINGS_VERSION = 2
         const val KEY_PRESETS = "presets_"
     }
 }

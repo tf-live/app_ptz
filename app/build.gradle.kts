@@ -23,8 +23,10 @@ android {
         applicationId = "br.com.tfeventos.ptz"
         minSdk = 26
         targetSdk = 34
-        versionCode = 1
-        versionName = "1.0"
+        // cada build do GitHub Actions vira uma versão nova (build 2 = 1.2, build 3 = 1.3...)
+        val buildNumber = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 1
+        versionCode = buildNumber
+        versionName = "1.$buildNumber"
     }
 
     signingConfigs {

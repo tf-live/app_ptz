@@ -799,12 +799,13 @@ fun Joystick(
             val m = min(1f, sqrt(shown.x * shown.x + shown.y * shown.y))
             if (m > 0.05f) {
                 val deg = atan2(shown.y, shown.x) * 180f / PI.toFloat()
-                val sweep = 48f
+                // arco curto e fino, todo dentro do canal escuro (versão 1.3: 48° e brilho de 0,14 do raio)
+                val sweep = 32f
                 val rr = r * 0.86f
                 val k = 0.35f + 0.65f * m
                 val arcTopLeft = Offset(c.x - rr, c.y - rr)
                 val arcSize = Size(rr * 2f, rr * 2f)
-                for ((wid, al) in listOf(0.14f to 0.12f, 0.105f to 0.22f, 0.075f to 0.45f)) {
+                for ((wid, al) in listOf(0.095f to 0.12f, 0.072f to 0.22f, 0.05f to 0.45f)) {
                     drawArc(
                         TfColors.Accent.copy(alpha = al * k),
                         deg - sweep / 2f,
@@ -822,7 +823,7 @@ fun Joystick(
                     false,
                     topLeft = arcTopLeft,
                     size = arcSize,
-                    style = Stroke(width = r * 0.042f, cap = StrokeCap.Round),
+                    style = Stroke(width = r * 0.03f, cap = StrokeCap.Round),
                 )
             }
 

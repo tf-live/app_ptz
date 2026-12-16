@@ -1,36 +1,42 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Ícone do TF PTZ: câmera PTZ com as setas de movimento e o nome embaixo (letras em contorno, Roboto Condensed). -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- Base do suporte -->
-    <path
-        android:fillColor="#2B3544"
-        android:pathData="M42,78h24v5h-24z" />
-    <!-- Haste -->
-    <path
-        android:fillColor="#8793A5"
-        android:pathData="M51,66h6v12h-6z" />
-    <!-- Corpo da câmera PTZ (cúpula) -->
+    <!-- Câmera (cúpula, lente e setas de pan/tilt) -->
+    <group
+        android:pivotX="54"
+        android:pivotY="22"
+        android:scaleX="0.82"
+        android:scaleY="0.82"
+        android:translateX="0"
+        android:translateY="1">
+        <path
+            android:fillColor="#E8ECF2"
+            android:pathData="M34,52a20,16 0 0 1 40,0l0,6a20,9 0 0 1 -40,0z" />
+        <path
+            android:fillColor="#0B0E13"
+            android:pathData="M54,53m-9,0a9,9 0 1 1 18,0a9,9 0 1 1 -18,0" />
+        <path
+            android:fillColor="#26C6DA"
+            android:pathData="M54,53m-4.5,0a4.5,4.5 0 1 1 9,0a4.5,4.5 0 1 1 -9,0" />
+        <path
+            android:fillColor="#26C6DA"
+            android:pathData="M54,22l6,9h-12z" />
+        <path
+            android:fillColor="#26C6DA"
+            android:pathData="M24,48l8,-6v12z" />
+        <path
+            android:fillColor="#26C6DA"
+            android:pathData="M84,48l-8,-6v12z" />
+    </group>
+    <!-- Nome: TF (claro) e PTZ (ciano) -->
     <path
         android:fillColor="#E8ECF2"
-        android:pathData="M34,52a20,16 0 0 1 40,0l0,6a20,9 0 0 1 -40,0z" />
-    <!-- Lente -->
-    <path
-        android:fillColor="#0B0E13"
-        android:pathData="M54,53m-9,0a9,9 0 1 1 18,0a9,9 0 1 1 -18,0" />
+        android:pathData="M35.71 64.5V76.3H33.14V64.5ZM38.6 64.5V66.59H30.31V64.5ZM42.47 64.5V76.3H39.89V64.5ZM46.13 69.46V71.54H41.79V69.46ZM46.52 64.5V66.59H41.79V64.5Z" />
     <path
         android:fillColor="#26C6DA"
-        android:pathData="M54,53m-4.5,0a4.5,4.5 0 1 1 9,0a4.5,4.5 0 1 1 -9,0" />
-    <!-- Setas de movimento (pan e tilt) -->
-    <path
-        android:fillColor="#26C6DA"
-        android:pathData="M54,22l6,9h-12z" />
-    <path
-        android:fillColor="#26C6DA"
-        android:pathData="M24,48l8,-6v12z" />
-    <path
-        android:fillColor="#26C6DA"
-        android:pathData="M84,48l-8,-6v12z" />
+        android:pathData="M55.68 72.22H53.3V70.14H55.69Q56.14 70.14 56.43 69.92Q56.71 69.71 56.85 69.33Q56.98 68.95 56.98 68.47Q56.98 67.97 56.85 67.54Q56.71 67.11 56.43 66.85Q56.15 66.59 55.69 66.59H54.19V76.3H51.61V64.5H55.69Q56.89 64.5 57.76 65.01Q58.64 65.52 59.11 66.42Q59.58 67.31 59.58 68.45Q59.58 69.6 59.11 70.44Q58.64 71.28 57.76 71.75Q56.89 72.22 55.68 72.22ZM66.03 64.5V76.3H63.46V64.5ZM68.92 64.5V66.59H60.63V64.5ZM77.69 74.22V76.3H70.57V74.22ZM77.64 65.92 71.77 76.3H69.94V74.83L75.88 64.5H77.64ZM76.79 64.5V66.59H69.87V64.5Z" />
 </vector>

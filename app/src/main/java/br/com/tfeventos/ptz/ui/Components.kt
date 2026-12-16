@@ -799,8 +799,8 @@ fun Joystick(
             val m = min(1f, sqrt(shown.x * shown.x + shown.y * shown.y))
             if (m > 0.05f) {
                 val deg = atan2(shown.y, shown.x) * 180f / PI.toFloat()
-                // arco curto e fino, todo dentro do canal escuro (versão 1.3: 48° e brilho de 0,14 do raio)
-                val sweep = 32f
+                // só uma referência de para onde está indo: arco de 20°, fino e todo dentro do canal escuro
+                val sweep = 20f
                 val rr = r * 0.86f
                 val k = 0.35f + 0.65f * m
                 val arcTopLeft = Offset(c.x - rr, c.y - rr)
